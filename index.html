@@ -1,0 +1,644 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans);padding:0}
+
+.screen{display:none}
+.screen.active{display:block}
+
+.home-wrap{padding:1.5rem 1rem}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem}
+.logo-icon{width:40px;height:40px;border-radius:var(--border-radius-md);background:#E6F1FB;display:flex;align-items:center;justify-content:center;color:#185FA5;font-size:20px}
+.logo-title{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.logo-sub{font-size:13px;color:var(--color-text-secondary)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.sc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.sc-num{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.sc-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+
+.days-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em}
+.day-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s}
+.day-card:hover{border-color:var(--color-border-primary)}
+.day-badge{width:36px;height:36px;border-radius:var(--border-radius-md);background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#185FA5;flex-shrink:0}
+.day-badge.done{background:#EAF3DE;color:#3B6D11}
+.day-badge.active-badge{background:#185FA5;color:#E6F1FB}
+.day-info{flex:1;min-width:0}
+.day-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.day-topic{font-size:12px;color:var(--color-text-secondary);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-pct{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.day-pct.good{color:#3B6D11}
+
+.mode-title{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.mode-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;cursor:pointer;text-align:center;transition:border-color 0.15s}
+.mode-card:hover{border-color:var(--color-border-primary)}
+.mode-card.selected{border:2px solid #185FA5}
+.mode-icon{font-size:24px;color:#185FA5;margin-bottom:6px}
+.mode-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mode-desc{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+
+.start-btn{width:100%;padding:12px;font-size:15px;font-weight:500;border:none;border-radius:var(--border-radius-md);background:#185FA5;color:#E6F1FB;cursor:pointer;transition:opacity 0.15s}
+.start-btn:hover{opacity:0.88}
+
+.quiz-wrap{padding:0}
+.quiz-header{display:flex;align-items:center;gap:10px;padding:14px 16px 0;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:14px;margin-bottom:0}
+.back-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:18px;padding:4px;line-height:1}
+.q-day-label{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
+.q-counter{font-size:13px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:4px 10px;border-radius:99px}
+.mode-badge{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:500}
+.mode-badge.flash{background:#E6F1FB;color:#185FA5}
+.mode-badge.mcq{background:#EEEDFE;color:#534AB7}
+
+.pbar-wrap{height:4px;background:var(--color-background-secondary)}
+.pbar-fill{height:4px;background:#378ADD;transition:width 0.3s}
+
+.q-body{padding:1.25rem 1rem}
+
+.flash-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem;margin-bottom:1rem;min-height:120px;display:flex;flex-direction:column;justify-content:space-between}
+.flash-q{font-size:16px;color:var(--color-text-primary);line-height:1.6;font-weight:500}
+.flash-hint{font-size:12px;color:var(--color-text-tertiary);margin-top:8px}
+.flash-ans{margin-top:14px;padding:14px;background:#E6F1FB;border-radius:var(--border-radius-md);font-size:15px;color:#0C447C;font-weight:500;display:none}
+.flash-ans.show{display:block}
+
+.reveal-row{display:flex;gap:8px;margin-bottom:1rem}
+.rev-btn{flex:1;padding:10px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;font-weight:500;transition:background 0.15s}
+.rev-btn:hover{background:var(--color-background-secondary)}
+.rev-btn.show-ans{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
+
+.eval-row{display:none;gap:8px;margin-bottom:1rem}
+.eval-row.show{display:flex}
+.eval-btn{flex:1;padding:10px;font-size:14px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid;font-weight:500;transition:opacity 0.15s}
+.eval-btn:hover{opacity:0.8}
+.eval-yes{background:#EAF3DE;color:#27500A;border-color:#3B6D11}
+.eval-no{background:#FCEBEB;color:#791F1F;border-color:#A32D2D}
+
+.mcq-options{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.opt{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:12px 14px;cursor:pointer;font-size:14px;color:var(--color-text-primary);display:flex;align-items:center;gap:10px;transition:border-color 0.15s,background 0.15s}
+.opt:hover:not(.disabled){border-color:var(--color-border-primary);background:var(--color-background-secondary)}
+.opt.correct{background:#EAF3DE;border-color:#3B6D11;color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#A32D2D;color:#791F1F}
+.opt.disabled{cursor:default}
+.opt-letter{width:26px;height:26px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0}
+.opt.correct .opt-letter{background:#3B6D11;color:#EAF3DE}
+.opt.wrong .opt-letter{background:#A32D2D;color:#FCEBEB}
+.mcq-fb{padding:12px 14px;border-radius:var(--border-radius-md);font-size:14px;margin-bottom:1rem;display:none}
+.mcq-fb.show{display:block}
+.mcq-fb.ok{background:#EAF3DE;color:#27500A}
+.mcq-fb.err{background:#FCEBEB;color:#791F1F}
+
+.next-btn{width:100%;padding:11px;font-size:14px;font-weight:500;border:none;border-radius:var(--border-radius-md);background:#185FA5;color:#E6F1FB;cursor:pointer;transition:opacity 0.15s}
+.next-btn:hover{opacity:0.88}
+
+.result-wrap{padding:1.5rem 1rem}
+.result-hero{text-align:center;margin-bottom:1.5rem}
+.result-pct{font-size:48px;font-weight:500;color:var(--color-text-primary)}
+.result-sub{font-size:14px;color:var(--color-text-secondary);margin-top:4px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.rc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.rc-num{font-size:20px;font-weight:500}
+.rc-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.wrong-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.wrong-item{background:#FCEBEB;border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:6px}
+.wi-q{font-size:13px;color:#791F1F;font-weight:500}
+.wi-a{font-size:12px;color:#A32D2D;margin-top:3px}
+.result-btns{display:flex;gap:8px;margin-top:1.2rem;flex-wrap:wrap}
+.r-btn{flex:1;padding:10px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;font-weight:500}
+.r-btn:hover{background:var(--color-background-secondary)}
+.r-btn.primary{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
+.r-btn.primary:hover{opacity:0.88}
+</style>
+
+<h2 class="sr-only">Tibbiy kimyo interaktiv test ilovasi - flashcard va test rejimida o'qish</h2>
+
+<div class="app">
+
+<div class="screen active" id="screen-home">
+<div class="home-wrap">
+  <div class="logo-row">
+    <div class="logo-icon"><i class="ti ti-atom" aria-hidden="true"></i></div>
+    <div>
+      <div class="logo-title">Tibbiy kimyo</div>
+      <div class="logo-sub">8 kunlik tayyorgarlik</div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="sc"><div class="sc-num" id="hs-total">0</div><div class="sc-lbl">Jami javob</div></div>
+    <div class="sc"><div class="sc-num" id="hs-ok" style="color:#3B6D11">0</div><div class="sc-lbl">To'g'ri</div></div>
+    <div class="sc"><div class="sc-num" id="hs-pct">0%</div><div class="sc-lbl">Natija</div></div>
+  </div>
+
+  <div class="days-title">Darslar</div>
+  <div id="day-list"></div>
+</div>
+</div>
+
+<div class="screen" id="screen-mode">
+<div class="home-wrap">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.2rem">
+    <button class="back-btn" onclick="goHome()" aria-label="Orqaga"><i class="ti ti-arrow-left"></i></button>
+    <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)" id="mode-day-title">1-kun</div>
+  </div>
+  <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1.2rem" id="mode-day-topic"></div>
+
+  <div class="mode-title">O'qish rejimini tanlang</div>
+  <div class="mode-grid">
+    <div class="mode-card selected" id="mc-flash" onclick="selectMode('flash')">
+      <div class="mode-icon"><i class="ti ti-cards" aria-hidden="true"></i></div>
+      <div class="mode-name">Flashcard</div>
+      <div class="mode-desc">Javobni o'zingiz o'ylang</div>
+    </div>
+    <div class="mode-card" id="mc-mcq" onclick="selectMode('mcq')">
+      <div class="mode-icon"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+      <div class="mode-name">Test (A B C D)</div>
+      <div class="mode-desc">4 ta variant bor</div>
+    </div>
+  </div>
+
+  <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px">Savollar soni</div>
+  <div style="display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap" id="count-btns">
+    <button class="rev-btn" style="flex:none;padding:7px 16px" onclick="setCount(10)" id="cnt-10">10 ta</button>
+    <button class="rev-btn" style="flex:none;padding:7px 16px" onclick="setCount(20)" id="cnt-20">20 ta</button>
+    <button class="rev-btn" style="flex:none;padding:7px 16px;background:#185FA5;color:#E6F1FB;border-color:#185FA5" onclick="setCount(30)" id="cnt-30">30 ta</button>
+    <button class="rev-btn" style="flex:none;padding:7px 16px" onclick="setCount(0)" id="cnt-all">Hammasi</button>
+  </div>
+
+  <button class="start-btn" onclick="startQuiz()">Boshlash <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+</div>
+</div>
+
+<div class="screen" id="screen-quiz">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()" aria-label="Orqaga"><i class="ti ti-arrow-left"></i></button>
+    <span class="q-day-label" id="q-day-lbl"></span>
+    <span class="mode-badge" id="q-mode-badge">Flashcard</span>
+    <span class="q-counter" id="q-counter">1/30</span>
+  </div>
+  <div class="pbar-wrap"><div class="pbar-fill" id="q-pbar" style="width:0%"></div></div>
+  <div class="q-body" id="q-body"></div>
+</div>
+
+<div class="screen" id="screen-result">
+<div class="result-wrap">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.2rem">
+    <button class="back-btn" onclick="goHome()" aria-label="Orqaga"><i class="ti ti-arrow-left"></i></button>
+    <span style="font-size:16px;font-weight:500;color:var(--color-text-primary)">Natijalar</span>
+  </div>
+  <div class="result-hero">
+    <div class="result-pct" id="r-pct">0%</div>
+    <div class="result-sub" id="r-sub"></div>
+  </div>
+  <div class="result-grid">
+    <div class="rc"><div class="rc-num" id="r-total">0</div><div class="rc-lbl">Jami</div></div>
+    <div class="rc"><div class="rc-num" id="r-ok" style="color:#3B6D11">0</div><div class="rc-lbl">To'g'ri</div></div>
+    <div class="rc"><div class="rc-num" id="r-fail" style="color:#A32D2D">0</div><div class="rc-lbl">Xato</div></div>
+  </div>
+  <div id="r-wrong-wrap"></div>
+  <div class="result-btns">
+    <button class="r-btn" id="r-retry-btn" onclick="retryWrong()" style="display:none">Xatolarni qayta</button>
+    <button class="r-btn primary" onclick="goHome()">Bosh sahifa</button>
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+const DAYS=[
+  {label:"1-kun",topic:"Kimyoviy kinetika, elektrolitlar",range:[1,56]},
+  {label:"2-kun",topic:"Osmos, eritmalar, Raul qonunlari",range:[57,133]},
+  {label:"3-kun",topic:"Argentometriya, titrimetriya",range:[134,211]},
+  {label:"4-kun",topic:"Organik kimyo mexanizmlari",range:[212,300]},
+  {label:"5-kun",topic:"Oksikislotalar, geteroxalqali",range:[301,417]},
+  {label:"6-kun",topic:"Aminokislotalar, oqsillar, fermentlar",range:[418,513]},
+  {label:"7-kun",topic:"Uglevodlar",range:[514,572]},
+  {label:"8-kun",topic:"Umumiy takrorlash",range:[1,572]}
+];
+
+const AQ=[
+  ["Tibbiyotda dezinfecsiyalovchi H₂O₂ eritmasi konsentrasiyasi:","3%"],
+  ["Organizmda H₂O₂ parchalovchi ferment:","Katalaza"],
+  ["Kimyoning reaksiya tezligini va muvozanatini o'rganuvchi bo'limi:","Kimyoviy kinetika"],
+  ["Reaksiya tezligini pasaytiruvchi moddalar:","Ingibitor"],
+  ["Reaksiya tezligini oshiruvchi moddalar:","Promotor"],
+  ["Reaksiya tezligiga temperatura ta'siri:","Oshiradi"],
+  ["Reaksiya tezligiga konsentrasiya ta'siri:","Kuchaytiradi"],
+  ["Kimyoviy reaksiya tezligi o'lchov birligi:","Mol/l·sekund"],
+  ["Kuchli elektrolitlar dissosiasiyalanish konstantasi:","30% ko'p"],
+  ["Kuchsiz elektrolitlar dissosiasiyalanish konstantasi:","3% kam"],
+  ["Elektrolitlar dissosiatsiyalanish hususiyati kattaligi:","Dissosiasiyalanish darajasi"],
+  ["Kimyoviy hodisani aniqlang:","Sutning achishi"],
+  ["Atomning tarkibini ifoda qiladigan to'laroq ta'rif:","Musbat zaryadli yadro va elektronlardan iborat elektroneytral zarracha"],
+  ["Molekula – bu:","Moddaning barcha kimyoviy hossalarini saqlovchi eng kichik zarracha"],
+  ["Passiv metallni aniqlang:","Simob"],
+  ["Aktiv metallar qatorini aniqlang:","K, Li, Fr, Cs, Ra"],
+  ["Allatropiya hodisasi kuzatilmaydi:","Vodorodda"],
+  ["Oshqozon shirasini kislotaligi oshganda qaysi aluminiy birikma ishlatiladi:","Alyuminiy gidroksid"],
+  ["Suvni tozalash uchun qaysi aluminiy birikma ishlatiladi:","Alyuminiy sulfat"],
+  ["Teri yallig'lanishida qon to'xtatish uchun qaysi birikma ishlatiladi:","Kaliy alyuminiyli achiq tosh"],
+  ["Lat yeganda kompres qo'yish uchun qaysi aluminiy birikma ishlatiladi:","Aluminiy atsetat asosli tuzi"],
+  ["Radioximiya va rengenotexnikada himoya qurilmalari uchun qaysi p-element:","Qo'g'oshin"],
+  ["Faollashgan ko'mir qaysi kasalliklarda ishlatiladi:","Oshqozon ichak kasalliklarida, meteorizmda"],
+  ["Jarrohlik amaliyotida narkoz uchun ishlatiladigan birikma:","N₂O"],
+  ["ATF, ADF, AMF, DNK va RNK tarkibiga kiruchi p-element:","P"],
+  ["Aminokislota tarkibiga kiruvchi p-elementlar:","N, O, C"],
+  ["Tarkibiga kobalt kiruvchi vitamin:","Vitamin B12"],
+  ["Gem tarkibidagi temir kislorod bilan hosil qiluvchi birikma:","Oksigemoglobin"],
+  ["Ozuqa tarkibida temir etishmasligida kelib chiqadigan kasallik:","Anemiya"],
+  ["Nikel saqlovchi ferment:","Arginaza"],
+  ["Vitamin B12 etishmasa kelib chiqadigan kasallik:","Havfli anemiya"],
+  ["Mis etishmasligida kuzatiladigan kasallik:","Anemiya"],
+  ["Ag+ ionlariga sifat reaktivi:","K₂CrO₄"],
+  ["To'qimalar nafas olish fermenti tarkibiga kiruvchi element:","Mis"],
+  ["Fermentlar aktivligi pasayganda kelib chiqadigan kasallik:","Fermentopatiya"],
+  ["Izotonik eritma:","Bir hil osmotik bosimli"],
+  ["Plazmoliz:","Suvni hujayradan chiqishi"],
+  ["Gemoliz:","Suvni hujayraga kirishi"],
+  ["Elektrolit konsentrasiyasi kamayishi bilan dissosiasiyalanish darajasi:","Ortadi"],
+  ["Kesson kasalligi paydo bo'lishi sababi:","Yuqori bosimdan normal bosimga o'tish"],
+  ["Raulni 1-qonuni amal qiluvchi eritmalar:","Suyultirilgan noelektrolit eritmalar"],
+  ["Qaysi eritmada gemoliz hodisasi kuzatiladi:","Gipotonik eritmada"],
+  ["Osmos – bu:","Erituvchining eritmaga yarim o'tkazgich orqali o'tishi"],
+  ["Qonga izotonik bo'la oladigan eritma:","NaCl 0.9%"],
+  ["Qonga izotonik eritma quyilganda kuzatiladigan xodisa:","Izoosmiya"],
+  ["Eritma ustida erituvchining bug' bosimi:","Toza erituvchinikidn past"],
+  ["Eritma ustidagi bug' bosimining o'zgarishini ta'riflovchi qonun muallifi:","Raul"],
+  ["Qonga gipertonik eritma qo'shilganda kuzatiladigan xodisa:","Plazmoliz"],
+  ["Qonga gipotonik eritma qo'shilganda kuzatiladigan xodisa:","Gemoliz"],
+  ["Genri qonuni gazlar eruvchanligini quyidagi kattalikka bog'liqligini beradi:","Bosim"],
+  ["Hujayralar atrofida osmotik bosim doimiyligini ta'minlovchi ionlar:","Kaliy va natriy"],
+  ["Dializni ultrafiltrlash bilan ishlatish usulining nomi:","Sun'iy buyrak apparati"],
+  ["Eritmaning molyar konsentratsiyasi quyidagi bog'liqlikni ko'rsatadi:","1 litr eritmadagi modda miqdori"],
+  ["Eritmaning normalligi quyidagi bog'liqlikni ko'rsatadi:","1 litr eritmadagi moddaning ekvivalent miqdori"],
+  ["Xajmiy analizda ishlatiladigan konsentrasiya turi:","Normallik va titr"],
+  ["Eritmaning titri quyidagi bog'liqlikni ko'rsatadi:","1 ml eritmadagi moddaning grammdagi miqdori"],
+  ["Argentometriya qaysi reaksiyalarga asoslangan:","Cho'kma hosil bo'lishi"],
+  ["Argentometriya o'z ichiga qaysi usullarni oladi:","Mor va Folgard"],
+  ["Mor usulida ishchi eritma:","Kumush nitrat"],
+  ["Argentometriya usulida qaysi ionlar konsentratsiyasi aniqlanadi:","Xloridlar"],
+  ["Argentometriyada Mor usuli qaysi muhitda olib boriladi:","Neytral"],
+  ["Mor usulida indikator:","Kaliy xromat"],
+  ["Mor usulida ekvivalent nuqtada qanday cho'kma tushadi:","Qizil g'isht rangli kumush xromati"],
+  ["Folgard usulida ishchi eritma:","Kumush nitrat va ammoniy radanit"],
+  ["Folgard usulida indikator:","Temir ammoniyli achchiqtosh"],
+  ["Folgard usulida argentometriyada qaysi usul ishlatiladi:","Teskari titrlash"],
+  ["Suvni qattiqligi aniqlashda ishlatiladigan titrimetrik tahlil usuli:","Kompleksonometriya"],
+  ["Kompleksonometriyada ishchi eritma:","Trilona B eritmasi"],
+  ["Kislota va asoslar konsentratsiyasini aniqlaydigan xajmiy tahlil usuli:","Neytrallash"],
+  ["Neytrallash usulining 2 ta turi:","Alkalimetriya, atsidimetriya"],
+  ["Oksidimetriya usuli bilan qaysi modda konsentratsiyasini aniqlab bo'ladi:","Vodorod peroksidni"],
+  ["Argentometriya usuli bilan qaysi modda konsentratsiyasini aniqlab bo'ladi:","Siydikdagi xloridlarni"],
+  ["Atsidimetriya usuli bilan qaysi modda konsentratsiyasini aniqlab bo'ladi:","Ammoniy gidroksidni"],
+  ["Kompleksonometriyada suvning qattiqligini aniqlashda e.n.da eritmaning rangi o'zgaradi:","Qizildan ko'kkacha"],
+  ["Oshqozon shirasida HCl konsentratsiyasini aniqlashda ishlatiladigan usul:","Alkalimetriya"],
+  ["Alkalimetriyada ishlatiladigan ishchi eritma:","Natriy gidroksid"],
+  ["Alkalimetriya usulida ekvivalent nuqtada muhit:","Ishqoriy"],
+  ["Atsidimetriya usulida ekvivalent nuqtada muhit:","Kislotali"],
+  ["pH o'zgarish chegarasi:","0 dan 14 gacha"],
+  ["Indikator metiloranjning o'tish intervali:","3,1-4,4 ga"],
+  ["Alkalimetriyada ishlatiladigan indikator:","Fenolftalein"],
+  ["Asidimetriyada ishlatiladigan indikator:","Metiloranj"],
+  ["Alkenlar uchun xarakterli reaksiya:","Elektrofil birikish"],
+  ["Alkanlar uchun xarakterli reaksiya:","Radikal o'rin olish"],
+  ["Aromatik uglevodlarga xarakterli reaksiya:","Elektrofil o'rin olish reaksiyasi"],
+  ["Benzolni nitrollash qaysi reaksiya turiga kiradi:","Elektrofil o'rin olish"],
+  ["Mezomer effekt:","Pi bog'lanish orqali o'rinbosarlarning elektron ta'sirini o'tkazish"],
+  ["Induktiv samara – bu:","Elektron zichlikni sigma-bog'lar bo'yicha qayta taqsimlanishi"],
+  ["Toluolga xlor ta'sir ettirilganda xalkaning qaysi holatiga reaksiya ketadi:","Orto va para"],
+  ["Benzoy kislotaga nitrat kislota ta'sir ettirilganda xalkaning qaysi holatiga:","Meta"],
+  ["Birinchi tur o'rin bosar:","Metil guruh"],
+  ["Karboksil guruh qaysi tur o'rin bosar:","Ikkinchi tur"],
+  ["Amino guruh qaysi tur o'rin bosar:","Birinchi tur"],
+  ["Aldegid bilan spirtning o'zaro ta'sirlanishiga qanday reaksiya deyiladi:","Asetallanish"],
+  ["Organik kislotalar bilan spirtlarning uzaro reaksiyasiga aytiladi:","Etterifikasiyallanish"],
+  ["Sut kislotasini sistematik nomenklatura bo'yicha nomlang:","2-gidroksipropan kislota"],
+  ["Pirouzum kislota qaysi sinfga mansub:","Ketokislota"],
+  ["GAMK nima?","Gamma aminomoy kislota"],
+  ["GOMK nima?","Gamma oksimoy kislota"],
+  ["Fumar kislotaning zaharli izomeri:","Malein kislota"],
+  ["To'yinmagan ikki asosli kislotaning metabolit izomeri:","Fumar kislota"],
+  ["Xiral markazga ega metabolit (sut):","Sut kislota"],
+  ["Xiral markazga ega metabolit (limon):","Limon kislota"],
+  ["Xiral markazga ega metabolit (olma):","Olma kislota"],
+  ["Biologik faol izomer:","D-sut kislota"],
+  ["Aminokislotalarning dekarboksillanish reaksiya mahsuloti:","Biogen aminlar"],
+  ["Ko'p atomli aldegido spirt:","Glyukoza"],
+  ["Ko'p atomli keto spirt:","Fruktoza"],
+  ["Tarkibida okso va gidroksil guruh tutgan birikma:","Fruktoza"],
+  ["Tarkibida amino va gidroksil guruh tutgan birikma:","Kolamin"],
+  ["Tarkibida okso va karboksil guruh tutgan birikma:","Pirouzum kislota"],
+  ["Sut kislotasining oksidlanish mahsuloti:","Pirouzum kislota"],
+  ["Salitsil kislotasini xalqaro nomenklaturada nomlang:","2-oksibenzoy kislota"],
+  ["Salitsil kislotasining qaysi tuzi revmatizmni davolashda ishlatiladi:","Natriy salitsilat"],
+  ["Aspiringa sifat reaksiyada qaysi reagentdan foydalaniladi:","Temir(III)-xlorid"],
+  ["Paraamino salitsil kislotasi qaysi kasalliklarni davolashda ishlatiladi:","Sil kasalligi"],
+  ["Aspirinni gidrolizidan qanday mahsulotlar hosil bo'ladi:","Sirka kislota va salitsil kislota"],
+  ["Besh a'zoli mono geteroatomli geteroxalqali birikma:","Furan yoki Pirrol"],
+  ["Pirrolga berilgan to'g'ri ta'rif:","Besh a'zoli, monogeteroatomli geteroxalkali birikma"],
+  ["Indolning tuzilishi:","Benzol va pirroldan kondensirlangan sistema"],
+  ["Pirimidinning 3 ta gidroksi- va aminoxosilalari:","Uratsil, timin, sitozin"],
+  ["Pirrol qanday geteroatom tutadi:","Azot"],
+  ["Furan qanday geteroatom tutadi:","Kislorod"],
+  ["Tiofen qanday geteroatom tutadi:","Oltingugurt"],
+  ["Piridin qanday geteroatom tutadi:","Azot"],
+  ["Tiozol qanday geteroatom tutadi:","Azot va Oltingugurt"],
+  ["Analgin tarkibidagi geteroxalqali birikma:","Imidazol"],
+  ["Penitsilinlar tarkibidagi geteroxalqali birikma:","Tiozol"],
+  ["Gem tarkibidagi geteroxalqali birikma:","Pirrol"],
+  ["Vitamin B12 tarkibidagi geteroxalqali birikma:","Pirrol"],
+  ["Nikotin kislota tarkibidagi geteroxalqali birikma:","Piridin"],
+  ["Alfa-aminokislotalarga berilgan to'g'ri ta'rif:","1 ta C atomida ham karboksil ham amino guruh tutgan"],
+  ["Alfa-aminokislotalarga fazoviy izomeriya xosmi?","Glisindan tashqari ha"],
+  ["Xiral C atomi yo'q alfa-aminokislota:","Glitsin"],
+  ["Kislotali alfa-aminokislota:","Aspargin kislota"],
+  ["Asosli alfa-aminokislota:","Lizin"],
+  ["Amfoter alfa-aminokislota:","Valin"],
+  ["Oltingugurt saqlovchi alfa-aminokislota:","Sistein"],
+  ["Aromatik xalqa saqlovchi alfa-aminokislota:","Fenilalanin"],
+  ["Oqsil nima?","Polipeptid"],
+  ["Oqsillarning birlamchi tuzilishi nima?","Alfa-aminokislotalar ketma-ketligi"],
+  ["Oqsillarning ikkilamchi tuzilishi qanday ko'rinishda bo'ladi?","Alfa spiral"],
+  ["Dipeptidda nechta peptid bog' bo'ladi?","Bitta"],
+  ["Tripeptidda nechta peptid bog' bo'ladi?","Ikkita"],
+  ["Oddiy oqsillarning gidrolizlanish mahsuloti:","Aminokislotalar"],
+  ["Denaturatsiya xodisasini to'g'ri tushuntiruvchi javob:","Denaturatsiyada oqsilning birlamchi qurilishi saqlanib qoladi"],
+  ["Byuret reaksiyasi qaysi bog'larga ta'sir qiladi?","Peptid"],
+  ["Ksantoprotein reaksiya qanday oqsillarga xos?","Aromatik xalqa tutuvchi oqsillarga"],
+  ["Oqsillarning birlamchi tuzilishini aniqlash uchun qaysi usul qulay?","Edman usuli"],
+  ["Enzim so'zining lug'aviy ma'nosi:","Achitqi"],
+  ["Fermentlar:","Reaksiya tezligiga ta'sir qiladi"],
+  ["Enzimodiagnostika nima?","Qondagi enzimlar miqdoriga qarab tashxis qo'yish"],
+  ["Izofermentlar nima?","Turli organlarda bir xil vazifani bajaruvchi fermentlar"],
+  ["Fermentlar faolligiga ta'sir qiluvchi omillar:","Harorat, pH"],
+  ["Oqsillar, uglevodlar sintezini amalga oshiruvchi fermentlar:","Ligazalar"],
+  ["Qaytarilish reaksiyalarini amalga oshiruvchi fermentlar:","Reduktazalar"],
+  ["Oksidlanish reaksiyalarini amalga oshiruvchi fermentlar:","Oksigenazalar"],
+  ["Uglevodlar va yog'larning parchalanishini amalga oshiruvchi fermentlar:","Gidrolazalar"],
+  ["Transaminaza qanday vazifani bajaradi?","Aminoguruhni ko'chirib o'tkazadi"],
+  ["Uglevod so'zining lug'aviy ma'nosi:","Uglerod va suv"],
+  ["Monosaxarid nima?","Gidrolizlanmaydigan uglevod"],
+  ["Uglevodlarning tabiiy manba'i:","Fotosintez"],
+  ["Fotosintezda qaysi xom ashyolar ishlatiladi:","Karbonat angidrid va suv"],
+  ["Fotosintez qayerda sodir bo'ladi?","O'simliklar yashil tanachalarida"],
+  ["Aldozalar kimyoviy tabiatiga ko'ra:","Poligidroksial'degidlar"],
+  ["Ketozalar kimyoviy tabiatiga ko'ra:","Poligidroksiketonlar"],
+  ["D-riboza monosaxaridlarning qaysi sinfiga mansub?","Pentoza"],
+  ["D-glyukoza monosaxaridlarning qaysi sinfiga mansub?","Geksoza"],
+  ["D-galaktoza monosaxaridlarning qaysi sinfiga mansub?","Geksoza"],
+  ["Triozalarda nechta xiral markaz bo'ladi?","1 ta"],
+  ["Pentozalarda nechta xiral markaz bo'ladi?","3 ta"],
+  ["Geksozalarda nechta xiral markaz bo'ladi?","4 ta"],
+  ["Disaxarid nima?","Gidrolizlanganda 2 ta monosaxarid hosil qiladi"],
+  ["Tarkibida fruktoza tutuvchi disaxarid:","Saxaroza"],
+  ["Tabiatda eng ko'p tarqalgan disaxarid:","Maltoza"],
+  ["Polisaxaridlar nima?","Monosaxaridlarni polikondensatsiya mahsuloti"],
+  ["Qaytaruvchi disaxarid:","Maltoza"],
+  ["Qaytaruvchi xossa yo'q disaxarid:","Saxaroza"],
+  ["Gidrolizlanganda glyukoza + galaktoza hosil qiladigan disaxarid:","Laktoza"],
+  ["Gidrolizlanganda glyukoza + fruktoza hosil qiladigan disaxarid:","Saxaroza"],
+  ["Gidrolizlanishda ikki molekula glyukoza hosil qiladigan disaxarid:","Maltoza"],
+  ["Maltozada monosaxaridlar orasida quyidagi bog':","Alfa-1,4-Glikozid bog'"],
+  ["Saxarozada monosaxaridlar orasida quyidagi bog':","Alfa-1,2-Glikozid bog'"],
+  ["Sellyulozada monosaxaridlar orasida quyidagi bog':","Beta-1,4-Glikozid bog'"],
+  ["Tabiatda eng keng tarqalgan uglevod:","Glyukoza"],
+  ["Gomopolisaxarid nima:","Bir xil monosaxaridlardan tuzilgan"],
+  ["Geteropolisaxarid nima:","Har xil monosaxaridlardan tuzilgan"]
+];
+
+const WRONG_DECOYS=[
+  "Katalaza","Fermentopatiya","Gemoliz","Plazmoliz","Ingibitor","Promotor","Izotonik","Gipotonik",
+  "Anemiya","Tripsin","Piridin","Imidazol","Pirrol","Furan","Tiofen","Saxaroza","Maltoza","Laktoza",
+  "Glyukoza","Fruktoza","Sistein","Lizin","Valin","Glitsin","Polipeptid","Reduktazalar","Ligazalar",
+  "Fotosintez","Pentoza","Geksoza","Uratsil","Timin","Sitozin","Edman usuli","Fenolftalein","Metiloranj",
+  "Neytral","Kislotali","Ishqoriy","Osmotik bosim","Molyar konsentratsiya","Normallik","Titr","Raul",
+  "Erlenmayer","Alkalimetriya","Atsidimetriya","Kompleksonometriya","Argentometriya","Mor usuli","Folgard"
+];
+
+let G={
+  day:0, mode:'flash', count:30,
+  qs:[], qi:0, correct:0, wrong:0, wrongList:[],
+  revealed:false, answered:false,
+  dayStats: Array(8).fill(null).map(()=>({done:false,pct:0})),
+  globalCorrect:0, globalTotal:0,
+  retryMode:false
+};
+
+function rnd(arr,n){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);}
+
+function getQs(d){
+  let [s,e]=DAYS[d].range;
+  let pool=[];
+  for(let i=s-1;i<e&&i<AQ.length;i++) pool.push({idx:i,q:AQ[i][0],a:AQ[i][1]});
+  return rnd(pool, G.count===0?pool.length:Math.min(G.count,pool.length));
+}
+
+function genChoices(correct){
+  let wrong=WRONG_DECOYS.filter(d=>d!==correct);
+  let picks=rnd(wrong,3);
+  let all=rnd([correct,...picks],4);
+  return all;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+function goHome(){
+  renderHome();
+  showScreen('home');
+}
+
+function renderHome(){
+  const dl=document.getElementById('day-list');
+  dl.innerHTML=DAYS.map((d,i)=>{
+    const st=G.dayStats[i];
+    const isDone=st&&st.done;
+    const badgeCls=isDone?'done':'';
+    const pctTxt=isDone?Math.round(st.pct)+'%':'';
+    return `<div class="day-card" onclick="openDay(${i})">
+      <div class="day-badge ${badgeCls}">${isDone?'<i class="ti ti-check" aria-hidden="true"></i>':i+1}</div>
+      <div class="day-info">
+        <div class="day-name">${d.label}</div>
+        <div class="day-topic">${d.topic}</div>
+      </div>
+      ${isDone?`<div class="day-pct good">${pctTxt}</div>`:'<div class="day-pct"><i class="ti ti-chevron-right" aria-hidden="true"></i></div>'}
+    </div>`;
+  }).join('');
+
+  document.getElementById('hs-total').textContent=G.globalTotal;
+  document.getElementById('hs-ok').textContent=G.globalCorrect;
+  const p=G.globalTotal>0?Math.round(G.globalCorrect/G.globalTotal*100):0;
+  document.getElementById('hs-pct').textContent=p+'%';
+}
+
+function openDay(d){
+  G.day=d;
+  document.getElementById('mode-day-title').textContent=DAYS[d].label;
+  document.getElementById('mode-day-topic').textContent=DAYS[d].topic;
+  showScreen('mode');
+}
+
+let selectedMode='flash';
+let selectedCount=30;
+
+function selectMode(m){
+  selectedMode=m;
+  document.getElementById('mc-flash').classList.toggle('selected',m==='flash');
+  document.getElementById('mc-mcq').classList.toggle('selected',m==='mcq');
+}
+
+function setCount(n){
+  selectedCount=n;
+  ['10','20','30','all'].forEach(x=>{
+    const el=document.getElementById('cnt-'+x);
+    const val=x==='all'?0:parseInt(x);
+    const active=val===n;
+    el.style.background=active?'#185FA5':'var(--color-background-primary)';
+    el.style.color=active?'#E6F1FB':'var(--color-text-primary)';
+    el.style.borderColor=active?'#185FA5':'var(--color-border-secondary)';
+  });
+}
+
+function startQuiz(){
+  G.mode=selectedMode;
+  G.count=selectedCount;
+  G.qs=getQs(G.day);
+  G.qi=0;G.correct=0;G.wrong=0;G.wrongList=[];
+  G.revealed=false;G.answered=false;
+  G.retryMode=false;
+  showScreen('quiz');
+  renderQuizQ();
+}
+
+function renderQuizQ(){
+  if(G.qi>=G.qs.length){showResult();return;}
+  const q=G.qs[G.qi];
+  const total=G.qs.length;
+  const pct=Math.round((G.qi/total)*100);
+  document.getElementById('q-pbar').style.width=pct+'%';
+  document.getElementById('q-counter').textContent=(G.qi+1)+'/'+total;
+  document.getElementById('q-day-lbl').textContent=DAYS[G.day].label;
+  const badge=document.getElementById('q-mode-badge');
+  if(G.mode==='flash'){badge.textContent='Flashcard';badge.className='mode-badge flash';}
+  else{badge.textContent='Test (A B C D)';badge.className='mode-badge mcq';}
+
+  G.revealed=false;G.answered=false;
+  const body=document.getElementById('q-body');
+
+  if(G.mode==='flash'){
+    body.innerHTML=`
+    <div class="flash-card">
+      <div class="flash-q">${q.q}</div>
+      <div class="flash-hint">Javobni o'ylang, keyin ko'ring</div>
+    </div>
+    <div class="flash-ans" id="flash-ans"><i class="ti ti-check" aria-hidden="true" style="margin-right:6px"></i>${q.a}</div>
+    <div class="reveal-row">
+      <button class="rev-btn show-ans" id="rev-btn" onclick="flashReveal()"><i class="ti ti-eye" aria-hidden="true" style="margin-right:6px"></i>Javobni ko'rish</button>
+    </div>
+    <div class="eval-row" id="eval-row">
+      <button class="eval-btn eval-yes" onclick="flashEval(true)"><i class="ti ti-check" aria-hidden="true"></i> Ha, bildim</button>
+      <button class="eval-btn eval-no" onclick="flashEval(false)"><i class="ti ti-x" aria-hidden="true"></i> Bilmadim</button>
+    </div>`;
+  } else {
+    const choices=genChoices(q.a);
+    const letters=['A','B','C','D'];
+    body.innerHTML=`
+    <div class="flash-card" style="min-height:80px;margin-bottom:1rem">
+      <div class="flash-q">${q.q}</div>
+    </div>
+    <div class="mcq-options" id="opts">
+      ${choices.map((c,i)=>`<div class="opt" id="opt-${i}" onclick="mcqPick(${i},'${c.replace(/'/g,"\\'")}')">
+        <div class="opt-letter">${letters[i]}</div>
+        <span>${c}</span>
+      </div>`).join('')}
+    </div>
+    <div class="mcq-fb" id="mcq-fb"></div>
+    <button class="next-btn" id="next-btn" style="display:none" onclick="nextQ()">Keyingi savol <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`;
+    window._mcqCorrect=q.a;
+    window._mcqChoices=choices;
+  }
+}
+
+function flashReveal(){
+  document.getElementById('flash-ans').classList.add('show');
+  document.getElementById('eval-row').classList.add('show');
+  document.getElementById('rev-btn').style.display='none';
+}
+
+function flashEval(ok){
+  G.answered=true;
+  if(ok){G.correct++;G.globalCorrect++;}
+  else{G.wrong++;G.wrongList.push(G.qs[G.qi]);}
+  G.globalTotal++;
+  G.qi++;
+  renderQuizQ();
+}
+
+function mcqPick(idx,chosen){
+  if(G.answered) return;
+  G.answered=true;
+  const correct=window._mcqCorrect;
+  const choices=window._mcqChoices;
+  const letters=['A','B','C','D'];
+  choices.forEach((c,i)=>{
+    const el=document.getElementById('opt-'+i);
+    el.classList.add('disabled');
+    if(c===correct) el.classList.add('correct');
+    else if(i===idx&&chosen!==correct) el.classList.add('wrong');
+  });
+  const fb=document.getElementById('mcq-fb');
+  fb.classList.add('show');
+  if(chosen===correct){
+    G.correct++;G.globalCorrect++;
+    fb.classList.add('ok');
+    fb.innerHTML='<i class="ti ti-circle-check" aria-hidden="true" style="margin-right:6px"></i>To\'g\'ri!';
+  } else {
+    G.wrong++;
+    G.wrongList.push(G.qs[G.qi]);
+    fb.classList.add('err');
+    fb.innerHTML='<i class="ti ti-circle-x" aria-hidden="true" style="margin-right:6px"></i>Xato. To\'g\'ri javob: <strong>'+correct+'</strong>';
+  }
+  G.globalTotal++;
+  document.getElementById('next-btn').style.display='block';
+}
+
+function nextQ(){G.qi++;renderQuizQ();}
+
+function showResult(){
+  document.getElementById('q-pbar').style.width='100%';
+  const total=G.correct+G.wrong;
+  const pct=total>0?Math.round(G.correct/total*100):0;
+  G.dayStats[G.day]={done:true,pct};
+
+  document.getElementById('r-pct').textContent=pct+'%';
+  const msgs=['Zo\'r! Ajoyib natija!','Yaxshi! Davom eting!','O\'rtacha. Ko\'proq mashq kerak.','Kuchsiz. Qayta o\'qing.'];
+  document.getElementById('r-sub').textContent=pct>=80?msgs[0]:pct>=60?msgs[1]:pct>=40?msgs[2]:msgs[3];
+  document.getElementById('r-total').textContent=total;
+  document.getElementById('r-ok').textContent=G.correct;
+  document.getElementById('r-fail').textContent=G.wrong;
+
+  const wb=document.getElementById('r-wrong-wrap');
+  if(G.wrongList.length>0){
+    document.getElementById('r-retry-btn').style.display='block';
+    wb.innerHTML=`<div class="wrong-title">Xato javoblar (${G.wrongList.length}):</div>`
+      +G.wrongList.map(w=>`<div class="wrong-item"><div class="wi-q">${w.q}</div><div class="wi-a">Javob: ${w.a}</div></div>`).join('');
+  } else {
+    document.getElementById('r-retry-btn').style.display='none';
+    wb.innerHTML='<div style="color:#3B6D11;font-size:14px;margin-top:8px">Barcha savollarga to\'g\'ri javob berdingiz!</div>';
+  }
+  showScreen('result');
+}
+
+function retryWrong(){
+  G.qs=[...G.wrongList];
+  G.qi=0;G.correct=0;G.wrong=0;G.wrongList=[];
+  G.answered=false;G.revealed=false;
+  G.retryMode=true;
+  showScreen('quiz');
+  renderQuizQ();
+}
+
+renderHome();
+</script>
